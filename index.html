@@ -3,333 +3,1796 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#04101c">
+
 <title>Doston Sodiqov</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
 <style>
-  :root{
-    --bg-deep:#04101c;
-    --bg-mid:#0b2036;
-    --surface:rgba(255,255,255,0.055);
-    --surface-hover:rgba(95,211,232,0.10);
-    --surface-border:rgba(255,255,255,0.12);
-    --aqua:#5fd3e8;
-    --aqua-soft:rgba(95,211,232,0.45);
-    --gold:#f2c88a;
-    --text:#eaf5f8;
-    --text-muted:#87a9ba;
+
+:root{
+  --bg-deep:#04101c;
+  --surface:rgba(255,255,255,.055);
+  --surface-hover:rgba(95,211,232,.10);
+  --surface-border:rgba(255,255,255,.12);
+
+  --aqua:#5fd3e8;
+  --aqua-soft:rgba(95,211,232,.45);
+
+  --gold:#f2c88a;
+
+  --text:#eaf5f8;
+  --text-muted:#87a9ba;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,
+body{
+  margin:0;
+  padding:0;
+
+  min-height:100vh;
+
+  background:var(--bg-deep);
+
+  font-family:'Inter',sans-serif;
+
+  color:var(--text);
+
+  overflow-x:hidden;
+}
+
+/* INTRO */
+
+#intro{
+  position:fixed;
+  inset:0;
+
+  z-index:100;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  background:
+  linear-gradient(
+    180deg,
+    #0b2b45,
+    #04101c 75%
+  );
+
+  animation:
+  introFade 1.6s ease forwards .9s;
+}
+
+#intro::before{
+  content:"";
+
+  position:absolute;
+  inset:0;
+
+  background:
+  radial-gradient(
+    ellipse 60% 40% at 50% 30%,
+    rgba(255,255,255,.35),
+    transparent 70%
+  );
+
+  animation:
+  introFlash 1.1s ease-out forwards;
+}
+
+.intro-ring{
+  width:60px;
+  height:60px;
+
+  border-radius:50%;
+
+  border:2px solid var(--aqua);
+
+  animation:
+  ringExpand 1.1s
+  cubic-bezier(.2,.8,.2,1)
+  forwards;
+}
+
+@keyframes ringExpand{
+
+  0%{
+    transform:scale(.3);
+    opacity:.9;
   }
 
-  *{box-sizing:border-box;}
-  html,body{
-    margin:0; padding:0; min-height:100vh;
-    background: var(--bg-deep);
-    font-family:'Inter', sans-serif;
-    color:var(--text);
-    overflow-x:hidden;
+  100%{
+    transform:scale(14);
+    opacity:0;
   }
 
-  #intro{
-    position:fixed; inset:0; z-index:50;
-    background: linear-gradient(180deg,#0b2b45,#04101c 75%);
-    display:flex; align-items:center; justify-content:center;
-    animation: introFade 1.6s ease forwards 0.9s;
-  }
-  #intro::before{
-    content:"";
-    position:absolute; inset:0;
-    background: radial-gradient(ellipse 60% 40% at 50% 30%, rgba(255,255,255,0.35), transparent 70%);
-    animation: introFlash 1.1s ease-out forwards;
-  }
-  .intro-ring{
-    width:60px; height:60px; border-radius:50%;
-    border:2px solid var(--aqua);
-    opacity:0.8;
-    animation: ringExpand 1.1s cubic-bezier(.2,.8,.2,1) forwards;
-  }
-  @keyframes ringExpand{
-    0%{ transform:scale(0.3); opacity:0.9; }
-    100%{ transform:scale(14); opacity:0; }
-  }
-  @keyframes introFlash{ 0%{opacity:0;} 40%{opacity:1;} 100%{opacity:0;} }
-  @keyframes introFade{ to{ opacity:0; visibility:hidden; pointer-events:none; } }
+}
 
-  #caustics-canvas{
-    position:fixed; inset:0; z-index:0; width:100%; height:100%;
-    mix-blend-mode: screen; opacity:0.55; pointer-events:none;
-  }
-  .vignette{
-    position:fixed; inset:0; z-index:1; pointer-events:none;
-    background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(2,8,15,0.65) 100%);
-  }
-  .grain{
-    position:fixed; inset:0; z-index:2; pointer-events:none; opacity:0.05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+@keyframes introFlash{
+
+  0%{opacity:0}
+
+  40%{opacity:1}
+
+  100%{opacity:0}
+
+}
+
+@keyframes introFade{
+
+  to{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
   }
 
-  .bubbles{ position:fixed; inset:0; z-index:1; pointer-events:none; }
-  .bubble{
-    position:absolute; bottom:-40px; border-radius:50%;
-    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.6), rgba(255,255,255,0.04) 70%);
-    animation-name: rise; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+
+/* BACKGROUND */
+
+#caustics-canvas{
+  position:fixed;
+
+  inset:0;
+
+  z-index:0;
+
+  width:100%;
+  height:100%;
+
+  mix-blend-mode:screen;
+
+  opacity:.55;
+
+  pointer-events:none;
+}
+
+.vignette{
+  position:fixed;
+
+  inset:0;
+
+  z-index:1;
+
+  pointer-events:none;
+
+  background:
+  radial-gradient(
+    ellipse at 50% 40%,
+    transparent 40%,
+    rgba(2,8,15,.65) 100%
+  );
+}
+
+.grain{
+  position:fixed;
+
+  inset:0;
+
+  z-index:2;
+
+  pointer-events:none;
+
+  opacity:.05;
+
+  background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* BUBBLES */
+
+.bubbles{
+  position:fixed;
+
+  inset:0;
+
+  z-index:1;
+
+  pointer-events:none;
+}
+
+.bubble{
+  position:absolute;
+
+  bottom:-40px;
+
+  border-radius:50%;
+
+  background:
+  radial-gradient(
+    circle at 30% 30%,
+    rgba(255,255,255,.6),
+    rgba(255,255,255,.04) 70%
+  );
+
+  animation:
+  rise linear infinite;
+}
+
+@keyframes rise{
+
+  0%{
+    transform:
+    translateY(0)
+    translateX(0);
+
+    opacity:0;
   }
-  @keyframes rise{
-    0%{ transform: translateY(0) translateX(0); opacity:0; }
-    8%{ opacity:0.65; }
-    92%{ opacity:0.3; }
-    100%{ transform: translateY(-112vh) translateX(24px); opacity:0; }
+
+  8%{
+    opacity:.65;
   }
+
+  92%{
+    opacity:.3;
+  }
+
+  100%{
+    transform:
+    translateY(-112vh)
+    translateX(24px);
+
+    opacity:0;
+  }
+
+}
+
+/* MAIN */
+
+main{
+  position:relative;
+
+  z-index:3;
+
+  min-height:100vh;
+
+  display:flex;
+
+  flex-direction:column;
+
+  align-items:center;
+
+  justify-content:center;
+
+  padding:
+  64px 20px 130px;
+}
+
+/* PHOTO */
+
+.photo-wrap{
+  position:relative;
+
+  width:172px;
+  height:172px;
+
+  margin-bottom:30px;
+
+  perspective:600px;
+
+  opacity:0;
+
+  transform:
+  translateY(18px)
+  scale(.94);
+
+  animation:
+  revealUp .9s
+  cubic-bezier(.16,1,.3,1)
+  forwards 1.2s;
+}
+
+.photo-tilt{
+  width:100%;
+  height:100%;
+
+  transition:
+  transform .25s ease-out;
+
+  transform-style:
+  preserve-3d;
+}
+
+.photo-ring{
+  position:absolute;
+
+  inset:-11px;
+
+  border-radius:50%;
+
+  background:
+  conic-gradient(
+    from 0deg,
+    var(--aqua),
+    var(--gold),
+    var(--aqua)
+  );
+
+  animation:
+  spin 7s linear infinite;
+
+  filter:blur(3px);
+}
+
+.photo-ring2{
+  position:absolute;
+
+  inset:-4px;
+
+  border-radius:50%;
+
+  box-shadow:
+  0 0 30px 4px
+  var(--aqua-soft);
+}
+
+.photo{
+  position:absolute;
+
+  inset:0;
+
+  border-radius:50%;
+
+  overflow:hidden;
+
+  border:
+  3px solid
+  var(--bg-deep);
+}
+
+.photo img{
+  width:100%;
+  height:100%;
+
+  object-fit:cover;
+
+  display:block;
+}
+
+@keyframes spin{
+
+  to{
+    transform:
+    rotate(360deg);
+  }
+
+}
+
+/* TITLE */
+
+h1{
+  margin:
+  0 0 6px;
+
+  font-family:
+  'Syne',
+  sans-serif;
+
+  font-weight:800;
+
+  font-size:
+  clamp(
+    28px,
+    6vw,
+    40px
+  );
+
+  letter-spacing:
+  -.02em;
+
+  text-align:center;
+
+  background:
+  linear-gradient(
+    100deg,
+    #fff 20%,
+    var(--aqua) 55%,
+    #fff 80%
+  );
+
+  background-size:
+  220% auto;
+
+  -webkit-background-clip:
+  text;
+
+  background-clip:
+  text;
+
+  color:
+  transparent;
+
+  opacity:0;
+
+  transform:
+  translateY(14px);
+
+  animation:
+  shimmer 5s linear infinite,
+  revealUp .9s
+  cubic-bezier(.16,1,.3,1)
+  forwards 1.35s;
+}
+
+@keyframes shimmer{
+
+  from{
+    background-position:
+    0 center;
+  }
+
+  to{
+    background-position:
+    -220% center;
+  }
+
+}
+
+.handle{
+  margin-bottom:
+  42px;
+
+  color:
+  var(--aqua);
+
+  font-family:
+  'Syne',
+  sans-serif;
+
+  font-weight:600;
+
+  font-size:15px;
+
+  letter-spacing:
+  .05em;
+
+  text-align:center;
+
+  opacity:0;
+
+  animation:
+  revealUp .9s
+  cubic-bezier(.16,1,.3,1)
+  forwards 1.5s;
+}
+
+@keyframes revealUp{
+
+  to{
+    opacity:1;
+
+    transform:
+    translateY(0)
+    scale(1);
+  }
+
+}
+
+/* LINKS */
+
+.links{
+  width:100%;
+
+  max-width:
+  380px;
+
+  display:flex;
+
+  flex-direction:
+  column;
+
+  gap:14px;
+}
+
+.link-card{
+  position:relative;
+
+  display:flex;
+
+  align-items:center;
+
+  gap:16px;
+
+  padding:
+  17px 20px;
+
+  background:
+  var(--surface);
+
+  border:
+  1px solid
+  var(--surface-border);
+
+  border-radius:
+  16px;
+
+  backdrop-filter:
+  blur(16px);
+
+  -webkit-backdrop-filter:
+  blur(16px);
+
+  text-decoration:
+  none;
+
+  color:
+  var(--text);
+
+  overflow:hidden;
+
+  opacity:0;
+
+  transform:
+  translateY(16px);
+
+  animation:
+  revealUp .8s
+  cubic-bezier(.16,1,.3,1)
+  forwards;
+
+  transition:
+  transform .35s
+  cubic-bezier(.16,1,.3,1),
+  border-color .3s,
+  background .3s,
+  box-shadow .35s;
+}
+
+.link-card:nth-child(1){
+  animation-delay:
+  1.65s;
+}
+
+.link-card:nth-child(2){
+  animation-delay:
+  1.78s;
+}
+
+.link-card:nth-child(3){
+  animation-delay:
+  1.91s;
+}
+
+.link-card:hover{
+  transform:
+  translateY(-4px)
+  scale(1.015);
+
+  border-color:
+  var(--aqua-soft);
+
+  background:
+  var(--surface-hover);
+
+  box-shadow:
+  0 12px 30px -10px
+  rgba(95,211,232,.35);
+}
+
+.icon{
+  flex:
+  0 0 auto;
+
+  width:42px;
+  height:42px;
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:center;
+
+  border-radius:50%;
+
+  background:
+  rgba(255,255,255,.08);
+}
+
+.icon svg{
+  width:20px;
+  height:20px;
+}
+
+.link-text{
+  display:flex;
+
+  flex-direction:
+  column;
+
+  gap:2px;
+}
+
+.link-label{
+  font-weight:600;
+
+  font-size:15px;
+}
+
+.link-sub{
+  font-size:13px;
+
+  color:
+  var(--text-muted);
+}
+
+.arrow{
+  margin-left:auto;
+
+  color:
+  var(--aqua);
+}
+
+/* MUSIC PLAYER */
+
+.music-player{
+  position:fixed;
+
+  right:16px;
+  bottom:16px;
+
+  z-index:30;
+
+  width:
+  min(
+    290px,
+    calc(100vw - 32px)
+  );
+
+  min-height:66px;
+
+  display:flex;
+
+  align-items:center;
+
+  gap:12px;
+
+  padding:
+  10px 14px;
+
+  border:
+  1px solid
+  rgba(95,211,232,.28);
+
+  border-radius:
+  20px;
+
+  color:
+  var(--text);
+
+  background:
+  rgba(5,22,37,.78);
+
+  backdrop-filter:
+  blur(20px);
+
+  -webkit-backdrop-filter:
+  blur(20px);
+
+  box-shadow:
+  0 15px 40px
+  rgba(0,0,0,.4),
+  0 0 25px
+  rgba(95,211,232,.10);
+
+  cursor:pointer;
+
+  transition:
+  transform .3s,
+  border-color .3s;
+}
+
+.music-player:hover{
+  transform:
+  translateY(-3px);
+
+  border-color:
+  var(--aqua);
+}
+
+.music-disc{
+  flex:0 0 auto;
+
+  width:44px;
+  height:44px;
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:center;
+
+  border-radius:50%;
+
+  color:
+  #04101c;
+
+  font-size:20px;
+
+  background:
+  radial-gradient(
+    circle,
+    var(--gold) 0 10%,
+    #16394c 11% 22%,
+    var(--aqua) 23% 100%
+  );
+
+  box-shadow:
+  0 0 20px
+  rgba(95,211,232,.4);
+}
+
+.music-player.playing
+.music-disc{
+
+  animation:
+  musicSpin 4s
+  linear infinite;
+}
+
+@keyframes musicSpin{
+
+  to{
+    transform:
+    rotate(360deg);
+  }
+
+}
+
+.music-info{
+  min-width:0;
+
+  flex:1;
+
+  display:flex;
+
+  flex-direction:
+  column;
+
+  align-items:
+  flex-start;
+}
+
+.music-title{
+  width:100%;
+
+  overflow:hidden;
+
+  white-space:
+  nowrap;
+
+  text-overflow:
+  ellipsis;
+
+  font-family:
+  'Syne',
+  sans-serif;
+
+  font-size:13px;
+
+  font-weight:700;
+}
+
+.music-status{
+  margin-top:3px;
+
+  font-size:11px;
+
+  color:
+  var(--text-muted);
+}
+
+.music-bars{
+  height:25px;
+
+  display:flex;
+
+  align-items:center;
+
+  gap:3px;
+}
+
+.music-bars i{
+  display:block;
+
+  width:3px;
+
+  height:5px;
+
+  border-radius:10px;
+
+  background:
+  var(--aqua);
+
+  opacity:.5;
+}
+
+.music-player.playing
+.music-bars i{
+
+  animation:
+  musicBar .8s
+  ease-in-out
+  infinite alternate;
+}
+
+.music-player.playing
+.music-bars i:nth-child(2){
+  animation-delay:.2s;
+}
+
+.music-player.playing
+.music-bars i:nth-child(3){
+  animation-delay:.4s;
+}
+
+.music-player.playing
+.music-bars i:nth-child(4){
+  animation-delay:.6s;
+}
+
+@keyframes musicBar{
+
+  from{
+    height:5px;
+  }
+
+  to{
+    height:24px;
+  }
+
+}
+
+/* FOOTER */
+
+footer{
+  position:relative;
+
+  z-index:3;
+
+  padding:26px;
+
+  text-align:center;
+
+  font-size:12px;
+
+  color:
+  var(--text-muted);
+
+  letter-spacing:
+  .03em;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
 
   main{
-    position:relative; z-index:3; min-height:100vh;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding: 64px 20px 48px;
+    padding-bottom:
+    120px;
   }
 
-  .photo-wrap{
-    position:relative; width:172px; height:172px; margin-bottom:30px;
-    perspective: 600px;
-    opacity:0; transform: translateY(18px) scale(0.94);
-    animation: revealUp 0.9s cubic-bezier(.16,1,.3,1) forwards 1.2s;
-  }
-  .photo-tilt{ width:100%; height:100%; transition: transform 0.25s ease-out; transform-style: preserve-3d; }
-  .photo-ring{
-    position:absolute; inset:-11px; border-radius:50%;
-    background: conic-gradient(from 0deg, var(--aqua), var(--gold), var(--aqua) 100%);
-    animation: spin 7s linear infinite; filter: blur(3px);
-  }
-  .photo-ring2{ position:absolute; inset:-4px; border-radius:50%; box-shadow: 0 0 30px 4px var(--aqua-soft); }
-  @keyframes spin{ to{ transform: rotate(360deg); } }
-  .photo{ position:absolute; inset:0; border-radius:50%; overflow:hidden; border:3px solid var(--bg-deep); }
-  .photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .music-player{
+    right:12px;
+    bottom:12px;
 
-  h1{
-    font-family:'Syne', sans-serif; font-weight:800;
-    font-size:clamp(28px, 6vw, 40px);
-    margin:0 0 6px; letter-spacing:-0.02em; text-align:center;
-    background: linear-gradient(100deg, #ffffff 20%, var(--aqua) 55%, #ffffff 80%);
-    background-size: 220% auto;
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    animation: shimmer 5s linear infinite, revealUp 0.9s cubic-bezier(.16,1,.3,1) forwards 1.35s;
-    opacity:0; transform: translateY(14px);
-  }
-  @keyframes shimmer{ 0%{ background-position: 0% center; } 100%{ background-position: -220% center; } }
+    width:220px;
 
-  .handle{
-    color:var(--aqua); font-family:'Syne', sans-serif; font-weight:600;
-    font-size:15px; letter-spacing:0.05em; margin-bottom:42px; text-align:center;
-    opacity:0; animation: revealUp 0.9s cubic-bezier(.16,1,.3,1) forwards 1.5s;
+    min-height:58px;
+
+    padding:
+    8px 11px;
   }
 
-  @keyframes revealUp{ to{ opacity:1; transform: translateY(0) scale(1); } }
-
-  .links{ width:100%; max-width:380px; display:flex; flex-direction:column; gap:14px; }
-
-  .link-card{
-    position:relative; display:flex; align-items:center; gap:16px;
-    padding:17px 20px; background:var(--surface); border:1px solid var(--surface-border);
-    border-radius:16px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    text-decoration:none; color:var(--text); overflow:hidden;
-    opacity:0; transform: translateY(16px);
-    animation: revealUp 0.8s cubic-bezier(.16,1,.3,1) forwards;
-    transition: transform 0.35s cubic-bezier(.16,1,.3,1), border-color 0.3s ease, background 0.3s ease, box-shadow 0.35s ease;
-  }
-  .link-card:nth-child(1){ animation-delay: 1.65s; }
-  .link-card:nth-child(2){ animation-delay: 1.78s; }
-  .link-card:nth-child(3){ animation-delay: 1.91s; }
-
-  .link-card::before{
-    content:""; position:absolute; inset:0;
-    background: radial-gradient(120px circle at var(--mx,50%) var(--my,50%), rgba(95,211,232,0.18), transparent 70%);
-    opacity:0; transition: opacity 0.3s ease; pointer-events:none;
-  }
-  .link-card:hover::before{ opacity:1; }
-  .link-card:hover, .link-card:focus-visible{
-    transform: translateY(-4px) scale(1.015);
-    border-color: var(--aqua-soft);
-    background: var(--surface-hover);
-    box-shadow: 0 12px 30px -10px rgba(95,211,232,0.35);
-    outline:none;
-  }
-  .link-card:focus-visible{ outline:2px solid var(--aqua); outline-offset:2px; }
-
-  .icon{
-    flex:0 0 auto; width:42px; height:42px; display:flex; align-items:center; justify-content:center;
-    border-radius:50%; background: rgba(255,255,255,0.08);
-    transition: transform 0.35s cubic-bezier(.16,1,.3,1), background 0.3s ease;
-  }
-  .link-card:hover .icon{ transform: rotate(-8deg) scale(1.08); background: rgba(255,255,255,0.14); }
-  .icon svg{ width:20px; height:20px; }
-
-  .link-text{ display:flex; flex-direction:column; gap:2px; z-index:1; }
-  .link-label{ font-weight:600; font-size:15px; }
-  .link-sub{ font-size:13px; color:var(--text-muted); }
-
-  .arrow{ margin-left:auto; opacity:0; transform: translateX(-6px); transition: all 0.3s ease; color: var(--aqua); z-index:1; }
-  .link-card:hover .arrow{ opacity:1; transform: translateX(0); }
-
-  footer{
-    position:relative; z-index:3; text-align:center; padding:26px;
-    font-size:12px; color:var(--text-muted); letter-spacing:0.03em;
-    opacity:0; animation: revealUp 1s ease forwards 2.1s;
+  .music-disc{
+    width:38px;
+    height:38px;
   }
 
-  @media (prefers-reduced-motion: reduce){
-    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
-    #caustics-canvas{ display:none; }
+  .music-title{
+    font-size:12px;
   }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  *{
+    animation-duration:
+    .01ms !important;
+
+    animation-iteration-count:
+    1 !important;
+
+    transition-duration:
+    .01ms !important;
+  }
+
+  #caustics-canvas{
+    display:none;
+  }
+
+}
+
 </style>
 </head>
+
 <body>
 
-<div id="intro"><div class="intro-ring"></div></div>
+<div id="intro">
+
+<div class="intro-ring"></div>
+
+</div>
+
 
 <canvas id="caustics-canvas"></canvas>
+
 <div class="vignette"></div>
+
 <div class="grain"></div>
-<div class="bubbles" id="bubbles"></div>
+
+<div
+class="bubbles"
+id="bubbles">
+</div>
+
 
 <main>
-  <div class="photo-wrap" id="photoWrap">
-    <div class="photo-tilt" id="photoTilt">
-      <div class="photo-ring"></div>
-      <div class="photo-ring2"></div>
-      <div class="photo">
-        <img src="photo.png" alt="Doston Sodiqov">
-      </div>
-    </div>
-  </div>
 
-  <h1>Doston Sodiqov</h1>
-  <div class="handle">@DoSToN_SoDiQoV</div>
 
-  <div class="links">
+<div
+class="photo-wrap"
+id="photoWrap">
 
-    <a class="link-card" href="https://t.me/DoSToN_SoDiQoV" target="_blank" rel="noopener">
-      <span class="icon">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M21.5 3.5L2.5 11l6.2 2.2M21.5 3.5L18 20l-8-6M21.5 3.5L9 15.8" stroke="#5fd3e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-      <span class="link-text">
-        <span class="link-label">Telegram</span>
-        <span class="link-sub">@DoSToN_SoDiQoV</span>
-      </span>
-      <span class="arrow">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </a>
+<div
+class="photo-tilt"
+id="photoTilt">
 
-    <a class="link-card" href="https://www.instagram.com/daston9405?igsh=MXFhb2xlcmkzbzV4aQ==" target="_blank" rel="noopener">
-      <span class="icon">
-        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#f2c88a" stroke-width="1.8"/><circle cx="12" cy="12" r="4" stroke="#f2c88a" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.1" fill="#f2c88a"/></svg>
-      </span>
-      <span class="link-text">
-        <span class="link-label">Instagram</span>
-        <span class="link-sub">@daston9405</span>
-      </span>
-      <span class="arrow">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </a>
+<div class="photo-ring"></div>
 
-    <a class="link-card" href="https://wa.me/998999140894" target="_blank" rel="noopener">
-      <span class="icon">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 00-7.8 13.5L3 21l4.6-1.2A9 9 0 1012 3z" stroke="#5fd3e8" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 8.7c.2-.5.4-.5.6-.5h.5c.2 0 .4 0 .6.4.2.5.7 1.6.7 1.8 0 .1 0 .3-.1.4-.2.3-.3.4-.5.6-.2.2-.3.3-.1.6.2.4 1 1.5 2 2.3 1 .8 1.5 1 1.8.9.2-.1.3-.3.5-.6.1-.2.3-.2.5-.1l1.6.9c.2.1.3.2.3.4 0 .5-.5 1.4-1.4 1.7-.7.3-1.6.4-3.6-.7-2.3-1.3-3.7-3.5-3.9-3.8-.1-.2-.9-1.2-.9-2.3 0-1.1.6-1.6.8-1.8z" fill="#5fd3e8"/></svg>
-      </span>
-      <span class="link-text">
-        <span class="link-label">WhatsApp</span>
-        <span class="link-sub">+998 99 914 08 94</span>
-      </span>
-      <span class="arrow">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </a>
+<div class="photo-ring2"></div>
 
-  </div>
+<div class="photo">
+
+<img
+src="photo.png"
+alt="Doston Sodiqov">
+
+</div>
+
+</div>
+
+</div>
+
+
+<h1>
+Doston Sodiqov
+</h1>
+
+
+<div class="handle">
+
+@DoSToN_SoDiQoV
+
+</div>
+
+
+<div class="links">
+
+
+<a
+class="link-card"
+href="https://t.me/DoSToN_SoDiQoV"
+target="_blank"
+rel="noopener">
+
+<span class="icon">
+
+<svg viewBox="0 0 24 24" fill="none">
+
+<path
+d="M21.5 3.5L2.5 11l6.2 2.2M21.5 3.5L18 20l-8-6M21.5 3.5L9 15.8"
+stroke="#5fd3e8"
+stroke-width="1.8"
+stroke-linecap="round"
+stroke-linejoin="round"/>
+
+</svg>
+
+</span>
+
+
+<span class="link-text">
+
+<span class="link-label">
+Telegram
+</span>
+
+<span class="link-sub">
+@DoSToN_SoDiQoV
+</span>
+
+</span>
+
+
+<span class="arrow">
+
+→
+
+</span>
+
+</a>
+
+
+<a
+class="link-card"
+href="https://www.instagram.com/daston9405"
+target="_blank"
+rel="noopener">
+
+<span class="icon">
+
+<svg viewBox="0 0 24 24" fill="none">
+
+<rect
+x="3"
+y="3"
+width="18"
+height="18"
+rx="5"
+stroke="#f2c88a"
+stroke-width="1.8"/>
+
+<circle
+cx="12"
+cy="12"
+r="4"
+stroke="#f2c88a"
+stroke-width="1.8"/>
+
+<circle
+cx="17.2"
+cy="6.8"
+r="1.1"
+fill="#f2c88a"/>
+
+</svg>
+
+</span>
+
+
+<span class="link-text">
+
+<span class="link-label">
+Instagram
+</span>
+
+<span class="link-sub">
+@daston9405
+</span>
+
+</span>
+
+
+<span class="arrow">
+
+→
+
+</span>
+
+</a>
+
+
+<a
+class="link-card"
+href="https://wa.me/998999140894"
+target="_blank"
+rel="noopener">
+
+<span class="icon">
+
+<svg viewBox="0 0 24 24" fill="none">
+
+<path
+d="M12 3a9 9 0 00-7.8 13.5L3 21l4.6-1.2A9 9 0 1012 3z"
+stroke="#5fd3e8"
+stroke-width="1.8"
+stroke-linejoin="round"/>
+
+</svg>
+
+</span>
+
+
+<span class="link-text">
+
+<span class="link-label">
+WhatsApp
+</span>
+
+<span class="link-sub">
++998 99 914 08 94
+</span>
+
+</span>
+
+
+<span class="arrow">
+
+→
+
+</span>
+
+</a>
+
+
+</div>
+
 </main>
 
-<footer>underwater since 2026</footer>
+
+<footer>
+
+underwater since 2026
+
+</footer>
+
+
+<!-- MUSIC -->
+
+
+<audio
+id="bgMusic"
+loop
+preload="metadata">
+
+<source
+src="Law_bass_fe_eyne_.mp3"
+type="audio/mpeg">
+
+</audio>
+
+
+<button
+class="music-player"
+id="musicBtn"
+type="button"
+aria-label="Включить музыку">
+
+
+<span
+class="music-disc">
+
+♫
+
+</span>
+
+
+<span class="music-info">
+
+<span class="music-title">
+
+Law Bass Fe Eyne
+
+</span>
+
+
+<span
+class="music-status"
+id="musicStatus">
+
+Нажми, чтобы включить
+
+</span>
+
+</span>
+
+
+<span
+class="music-bars">
+
+<i></i>
+<i></i>
+<i></i>
+<i></i>
+
+</span>
+
+
+</button>
+
 
 <script>
-  const bubbleContainer = document.getElementById('bubbles');
-  for(let i=0;i<18;i++){
-    const b = document.createElement('div');
-    b.className = 'bubble';
-    const size = 3 + Math.random() * 13;
-    b.style.width = size + 'px';
-    b.style.height = size + 'px';
-    b.style.left = Math.random() * 100 + 'vw';
-    const duration = 9 + Math.random() * 13;
-    b.style.animationDuration = duration + 's';
-    b.style.animationDelay = (Math.random() * duration) + 's';
-    bubbleContainer.appendChild(b);
-  }
 
-  const canvas = document.getElementById('caustics-canvas');
-  const ctx = canvas.getContext('2d');
-  let w, h, dpr;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* BUBBLES */
 
-  function resize(){
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.width = window.innerWidth * dpr;
-    h = canvas.height = window.innerHeight * dpr;
-    canvas.style.width = window.innerWidth + 'px';
-    canvas.style.height = window.innerHeight + 'px';
-  }
-  resize();
-  window.addEventListener('resize', resize);
 
-  const blobs = Array.from({length: 6}, (_, i) => ({
-    baseX: Math.random(),
-    baseY: Math.random() * 0.6,
-    r: 0.25 + Math.random() * 0.25,
-    speed: 0.15 + Math.random() * 0.15,
-    phase: Math.random() * Math.PI * 2,
-    color: i % 2 === 0 ? '95,211,232' : '242,200,138'
-  }));
+const bubbleContainer =
+document.getElementById(
+'bubbles'
+);
 
-  let t = 0;
-  function draw(){
-    ctx.clearRect(0,0,w,h);
-    blobs.forEach(b=>{
-      const x = (b.baseX + Math.sin(t*b.speed + b.phase) * 0.12) * w;
-      const y = (b.baseY + Math.cos(t*b.speed*0.8 + b.phase) * 0.10) * h;
-      const r = b.r * Math.max(w,h) * (0.8 + 0.2*Math.sin(t*b.speed*1.3));
-      const grad = ctx.createRadialGradient(x,y,0,x,y,r);
-      grad.addColorStop(0, `rgba(${b.color},0.20)`);
-      grad.addColorStop(1, `rgba(${b.color},0)`);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(x,y,r,0,Math.PI*2);
-      ctx.fill();
-    });
-    t += 0.006;
-    if(!reduceMotion) requestAnimationFrame(draw);
-  }
-  draw();
 
-  const tilt = document.getElementById('photoTilt');
-  if(!reduceMotion && window.matchMedia('(hover: hover)').matches){
-    document.addEventListener('mousemove', (e)=>{
-      const cx = window.innerWidth/2, cy = window.innerHeight/2;
-      const dx = (e.clientX - cx) / cx;
-      const dy = (e.clientY - cy) / cy;
-      tilt.style.transform = `rotateY(${dx*10}deg) rotateX(${-dy*10}deg)`;
-    });
-  }
+for(
+let i = 0;
+i < 18;
+i++
+){
 
-  document.querySelectorAll('.link-card').forEach(card=>{
-    card.addEventListener('mousemove', (e)=>{
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX-rect.left)+'px');
-      card.style.setProperty('--my', (e.clientY-rect.top)+'px');
-    });
-  });
+const bubble =
+document.createElement(
+'div'
+);
 
-  setTimeout(()=>{
-    const intro = document.getElementById('intro');
-    if(intro) intro.remove();
-  }, 2600);
+
+bubble.className =
+'bubble';
+
+
+const size =
+3 +
+Math.random() *
+13;
+
+
+bubble.style.width =
+size +
+'px';
+
+
+bubble.style.height =
+size +
+'px';
+
+
+bubble.style.left =
+Math.random() *
+100 +
+'vw';
+
+
+const duration =
+9 +
+Math.random() *
+13;
+
+
+bubble.style.animationDuration =
+duration +
+'s';
+
+
+bubble.style.animationDelay =
+Math.random() *
+duration +
+'s';
+
+
+bubbleContainer.appendChild(
+bubble
+);
+
+}
+
+
+/* CANVAS */
+
+
+const canvas =
+document.getElementById(
+'caustics-canvas'
+);
+
+
+const ctx =
+canvas.getContext(
+'2d'
+);
+
+
+const reduceMotion =
+window.matchMedia(
+'(prefers-reduced-motion: reduce)'
+).matches;
+
+
+let w;
+
+let h;
+
+let dpr;
+
+
+function resize(){
+
+dpr =
+Math.min(
+window.devicePixelRatio ||
+1,
+2
+);
+
+
+w =
+canvas.width =
+window.innerWidth *
+dpr;
+
+
+h =
+canvas.height =
+window.innerHeight *
+dpr;
+
+
+canvas.style.width =
+window.innerWidth +
+'px';
+
+
+canvas.style.height =
+window.innerHeight +
+'px';
+
+}
+
+
+resize();
+
+
+window.addEventListener(
+'resize',
+resize
+);
+
+
+const blobs =
+Array.from(
+{
+length:6
+},
+(_,i)=>({
+
+baseX:
+Math.random(),
+
+baseY:
+Math.random() *
+.6,
+
+r:
+.25 +
+Math.random() *
+.25,
+
+speed:
+.15 +
+Math.random() *
+.15,
+
+phase:
+Math.random() *
+Math.PI *
+2,
+
+color:
+i % 2 === 0
+?
+'95,211,232'
+:
+'242,200,138'
+
+})
+);
+
+
+let time = 0;
+
+
+function draw(){
+
+ctx.clearRect(
+0,
+0,
+w,
+h
+);
+
+
+blobs.forEach(
+blob=>{
+
+
+const x =
+(
+blob.baseX +
+Math.sin(
+time *
+blob.speed +
+blob.phase
+) *
+.12
+) *
+w;
+
+
+const y =
+(
+blob.baseY +
+Math.cos(
+time *
+blob.speed *
+.8 +
+blob.phase
+) *
+.10
+) *
+h;
+
+
+const radius =
+blob.r *
+Math.max(
+w,
+h
+) *
+(
+.8 +
+.2 *
+Math.sin(
+time *
+blob.speed *
+1.3
+)
+);
+
+
+const gradient =
+ctx.createRadialGradient(
+x,
+y,
+0,
+x,
+y,
+radius
+);
+
+
+gradient.addColorStop(
+0,
+`rgba(${blob.color},.20)`
+);
+
+
+gradient.addColorStop(
+1,
+`rgba(${blob.color},0)`
+);
+
+
+ctx.fillStyle =
+gradient;
+
+
+ctx.beginPath();
+
+
+ctx.arc(
+x,
+y,
+radius,
+0,
+Math.PI *
+2
+);
+
+
+ctx.fill();
+
+
+});
+
+
+time +=
+.006;
+
+
+if(
+!reduceMotion
+){
+
+requestAnimationFrame(
+draw
+);
+
+}
+
+}
+
+
+draw();
+
+
+/* PHOTO TILT */
+
+
+const tilt =
+document.getElementById(
+'photoTilt'
+);
+
+
+if(
+!reduceMotion &&
+window.matchMedia(
+'(hover:hover)'
+).matches
+){
+
+document.addEventListener(
+'mousemove',
+event=>{
+
+
+const centerX =
+window.innerWidth /
+2;
+
+
+const centerY =
+window.innerHeight /
+2;
+
+
+const dx =
+(
+event.clientX -
+centerX
+) /
+centerX;
+
+
+const dy =
+(
+event.clientY -
+centerY
+) /
+centerY;
+
+
+tilt.style.transform =
+`rotateY(${dx * 10}deg)
+rotateX(${-dy * 10}deg)`;
+
+});
+
+}
+
+
+/* MUSIC */
+
+
+const music =
+document.getElementById(
+'bgMusic'
+);
+
+
+const musicBtn =
+document.getElementById(
+'musicBtn'
+);
+
+
+const musicStatus =
+document.getElementById(
+'musicStatus'
+);
+
+
+music.volume =
+.65;
+
+
+async function playMusic(){
+
+try{
+
+await music.play();
+
+musicBtn.classList.add(
+'playing'
+);
+
+musicStatus.textContent =
+'Сейчас играет';
+
+musicBtn.setAttribute(
+'aria-label',
+'Остановить музыку'
+);
+
+return true;
+
+}catch(error){
+
+console.log(
+'Music playback blocked:',
+error
+);
+
+return false;
+
+}
+
+}
+
+
+function pauseMusic(){
+
+music.pause();
+
+musicBtn.classList.remove(
+'playing'
+);
+
+musicStatus.textContent =
+'Музыка на паузе';
+
+musicBtn.setAttribute(
+'aria-label',
+'Включить музыку'
+);
+
+}
+
+
+async function toggleMusic(){
+
+if(
+music.paused
+){
+
+const started =
+await playMusic();
+
+if(
+!started
+){
+
+musicStatus.textContent =
+'Нажми ещё раз';
+
+}
+
+}else{
+
+pauseMusic();
+
+}
+
+}
+
+
+musicBtn.addEventListener(
+'click',
+event=>{
+
+event.stopPropagation();
+
+toggleMusic();
+
+});
+
+
+/*
+Попытка включить музыку
+после первого взаимодействия
+пользователя с сайтом.
+*/
+
+
+async function startOnFirstInteraction(
+event
+){
+
+if(
+event.target.closest(
+'#musicBtn'
+)
+){
+
+return;
+
+}
+
+
+if(
+music.paused
+){
+
+const started =
+await playMusic();
+
+
+if(
+started
+){
+
+removeFirstInteractionListeners();
+
+}
+
+}
+
+}
+
+
+function removeFirstInteractionListeners(){
+
+document.removeEventListener(
+'pointerdown',
+startOnFirstInteraction
+);
+
+document.removeEventListener(
+'touchstart',
+startOnFirstInteraction
+);
+
+}
+
+
+document.addEventListener(
+'pointerdown',
+startOnFirstInteraction,
+{
+passive:true
+}
+);
+
+
+document.addEventListener(
+'touchstart',
+startOnFirstInteraction,
+{
+passive:true
+}
+);
+
+
+/* INTRO REMOVE */
+
+
+setTimeout(
+()=>{
+
+const intro =
+document.getElementById(
+'intro'
+);
+
+
+if(
+intro
+){
+
+intro.remove();
+
+}
+
+},
+2600
+);
+
 </script>
 
 </body>
